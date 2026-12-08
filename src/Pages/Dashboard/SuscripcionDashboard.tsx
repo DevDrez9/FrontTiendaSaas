@@ -139,8 +139,14 @@ export default function SuscripcionDashboard({ modo = 'dashboard', onPagado }: P
 
   if (!storeData) return <div className="p-8 text-muted">Cargando suscripción...</div>;
 
+  const esMenu = storeData?.tipo === 'MENU_DIGITAL';
+  const obtenerPrecioPlan = (p: any) =>
+    esMenu && Number(p?.precioMensualMenu) > 0 ? Number(p.precioMensualMenu) : Number(p?.precioMensual || 0);
+  const obtenerDescPlan = (p: any) =>
+    esMenu && p?.descripcionMenu ? p.descripcionMenu : p?.descripcion;
+
   const planSeleccionado = planes.find(p => p.id === selectedPlan);
-  const total = planSeleccionado ? Number(planSeleccionado.precioMensual) * meses : 0;
+  const total = planSeleccionado ? obtenerPrecioPlan(planSeleccionado) * meses : 0;
   const cerrarQr = () => { setQrData(null); setPollingActivo(false); };
 
   return (
@@ -218,12 +224,12 @@ export default function SuscripcionDashboard({ modo = 'dashboard', onPagado }: P
                     <h3 className="text-lg font-bold">{p.nombre}</h3>
                     {activo && <span className="plan-check"><Check size={14} /></span>}
                   </div>
-                  <p className="text-sm text-muted mb-4">{p.descripcion}</p>
+                  <p className="text-sm text-muted mb-4">{obtenerDescPlan(p)}</p>
                   <p className="plan-price">
-                    {p.precioMensual} <span className="text-sm text-muted font-medium">BOB / mes</span>
+                    {obtenerPrecioPlan(p)} <span className="text-sm text-muted font-medium">BOB / mes</span>
                   </p>
                   <div className="flex justify-between items-center w-full mt-2 gap-2 flex-wrap">
-                    <span className="badge badge-neutral">Hasta {p.limiteProductos} productos</span>
+                    <span className="badge badge-neutral">Hasta {p.limiteProductos} {esMenu ? 'platillos' : 'productos'}</span>
                     <span
                       className="text-xs font-semibold text-primary flex items-center gap-2"
                       onClick={(e) => {

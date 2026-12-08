@@ -71,7 +71,7 @@ export default function DashboardLayout() {
           </Link>
           <Link to="/dashboard/productos" className="nav-item">
             <Package size={20} />
-            Catálogo
+            {storeData?.tipo === 'MENU_DIGITAL' ? 'Menú' : 'Catálogo'}
           </Link>
           {showCategories && (
             <Link to="/dashboard/categorias" className="nav-item">

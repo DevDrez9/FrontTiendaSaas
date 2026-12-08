@@ -3,6 +3,7 @@ import { useParams } from 'react-router-dom';
 import axios from 'axios';
 import AdvancedView from './AdvancedView';
 import SimpleView from './SimpleView';
+import MenuView from './MenuView';
 import TiendaNoDisponible, { esTiendaNoDisponible } from './TiendaNoDisponible';
 
 export default function StoreRouter() {
@@ -83,11 +84,14 @@ export default function StoreRouter() {
   if (error || !storeData) return <div className="flex items-center justify-center min-h-screen text-danger">{error}</div>;
 
   const isBasicPlan = !storeData.plan || storeData.plan.nivel < 2;
+  const isMenuDigital = storeData.tipo === 'MENU_DIGITAL';
 
   // Render storefront, appending a loading indicator at the bottom if fetching more
   return (
     <>
-      {isBasicPlan ? (
+      {isMenuDigital ? (
+        <MenuView storeData={storeData} productos={productos} />
+      ) : isBasicPlan ? (
         <SimpleView storeData={storeData} productos={productos} />
       ) : (
         <AdvancedView storeData={storeData} productos={productos} />
@@ -95,12 +99,12 @@ export default function StoreRouter() {
       
       {loadingMore && (
         <div className="text-center py-8 text-muted bg-gray-50" style={{ paddingBottom: '4rem' }}>
-          Cargando más productos...
+          Cargando más {isMenuDigital ? 'platillos' : 'productos'}...
         </div>
       )}
       {!hasMore && productos.length > 0 && (
         <div className="text-center py-8 text-muted bg-gray-50" style={{ paddingBottom: '4rem' }}>
-          Has llegado al final del catálogo.
+          Has llegado al final del {isMenuDigital ? 'menú' : 'catálogo'}.
         </div>
       )}
     </>

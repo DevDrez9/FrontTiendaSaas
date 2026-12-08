@@ -9,13 +9,35 @@ interface CheckoutModalProps {
   colorPrimario?: string;
   whatsapp?: string;
   moneda?: string;
+  esMenuDigital?: boolean;
+  aceptaMesa?: boolean;
+  aceptaParaLlevar?: boolean;
+  aceptaDelivery?: boolean;
 }
 
-export default function CheckoutModal({ isOpen, onClose, colorPrimario = '#3182ce', whatsapp, moneda = 'Bs' }: CheckoutModalProps) {
+export default function CheckoutModal({
+  isOpen,
+  onClose,
+  colorPrimario = '#3182ce',
+  whatsapp,
+  moneda = 'Bs',
+  esMenuDigital = false,
+  aceptaMesa = true,
+  aceptaParaLlevar = true,
+  aceptaDelivery = true,
+}: CheckoutModalProps) {
   const { items, getTotal, tiendaId, clearCart, updateQuantity, removeFromCart } = useCartStore();
   const [cliente, setCliente] = useState('');
   const [telefono, setTelefono] = useState('');
   const [direccion, setDireccion] = useState('');
+  const tieneModalidades = esMenuDigital && (aceptaMesa || aceptaParaLlevar || aceptaDelivery);
+  const defaultServicio: 'MESA' | 'PARA_LLEVAR' | 'DELIVERY' = aceptaMesa
+    ? 'MESA'
+    : aceptaParaLlevar
+      ? 'PARA_LLEVAR'
+      : 'DELIVERY';
+  const [tipoServicio, setTipoServicio] = useState<'MESA' | 'PARA_LLEVAR' | 'DELIVERY'>(defaultServicio);
+  const [notas, setNotas] = useState('');
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
 
@@ -24,32 +46,57 @@ export default function CheckoutModal({ isOpen, onClose, colorPrimario = '#3182c
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (items.length === 0) return;
-    
+
     setLoading(true);
     try {
-      const payload = {
+      const payload: any = {
         cliente,
         telefono,
-        direccion,
+        direccion: esMenuDigital && (!tieneModalidades || tipoServicio !== 'DELIVERY') ? undefined : direccion,
         tiendaId,
         total: getTotal(),
         subtotal: getTotal(),
         items: items.map(item => ({
           productoId: item.id,
           cantidad: item.cantidad,
-          precio: item.precio
+          precio: item.precio,
+          opcionesSeleccionadas: item.opcionesSeleccionadas,
+          notas: item.notas,
         }))
       };
 
+      if (esMenuDigital) {
+        if (tieneModalidades) {
+          payload.tipoServicio = tipoServicio;
+        }
+        if (notas.trim()) {
+          payload.notas = notas.trim();
+        }
+      }
+
       await axios.post(`${import.meta.env.VITE_API_URL || 'http://localhost:3000'}/venta`, payload);
       setSuccess(true);
-      
+
       if (whatsapp) {
-        const text = `¡Hola! Me gustaría realizar un pedido:\n\n` + 
-          items.map(item => `- ${item.cantidad}x ${item.nombre} (${moneda}${(item.precio * item.cantidad).toFixed(2)})`).join('\n') +
+        const itemsText = items.map(item => {
+          const opts = item.opcionesSeleccionadas?.length
+            ? ` (${item.opcionesSeleccionadas.map(o => o.opcion).join(', ')})`
+            : '';
+          const note = item.notas ? ` [Nota: ${item.notas}]` : '';
+          return `- ${item.cantidad}x ${item.nombre}${opts}${note} (${moneda}${(item.precio * item.cantidad).toFixed(2)})`;
+        }).join('\n');
+
+        const servicioInfo = esMenuDigital
+          ? (tieneModalidades ? `\nServicio: ${tipoServicio === 'MESA' ? 'En mesa' : tipoServicio === 'PARA_LLEVAR' ? 'Para llevar' : 'Delivery'}` : '') +
+            (tipoServicio === 'DELIVERY' && direccion ? `\nDirección: ${direccion}` : '') +
+            (notas ? `\nNotas: ${notas}` : '')
+          : `\nDirección: ${direccion}`;
+
+        const text = `¡Hola! Me gustaría realizar un pedido:\n\n` +
+          itemsText +
           `\n\n*Total: ${moneda}${getTotal().toFixed(2)}*\n\n` +
-          `Mis datos:\nNombre: ${cliente}\nTeléfono: ${telefono}\nDirección: ${direccion}`;
-        
+          `Mis datos:\nNombre: ${cliente}\nTeléfono: ${telefono}${servicioInfo}`;
+
         const url = `https://wa.me/${whatsapp.replace(/[^0-9]/g, '')}?text=${encodeURIComponent(text)}`;
         window.open(url, '_blank');
       }
@@ -60,7 +107,7 @@ export default function CheckoutModal({ isOpen, onClose, colorPrimario = '#3182c
       const data = (error as any)?.response?.data;
       alert(data?.code === 'TIENDA_NO_DISPONIBLE'
         ? 'Esta tienda no está recibiendo pedidos en este momento.'
-        : 'Error al procesar el pedido. Intente nuevamente.');
+        : data?.message || 'Error al procesar el pedido. Intente nuevamente.');
     } finally {
       setLoading(false);
     }
@@ -98,10 +145,22 @@ export default function CheckoutModal({ isOpen, onClose, colorPrimario = '#3182c
                 <p className="text-muted" style={{ fontStyle: 'italic' }}>El carrito está vacío</p>
               ) : (
                 <div className="flex flex-col gap-2">
-                  {items.map(item => (
-                    <div key={item.id} className="cart-item-row">
+                  {items.map(item => {
+                    const key = item.cartKey || String(item.id);
+                    return (
+                    <div key={key} className="cart-item-row">
                       <div className="cart-item-info">
                         <span className="cart-item-title" title={item.nombre}>{item.nombre}</span>
+                        {item.opcionesSeleccionadas && item.opcionesSeleccionadas.length > 0 && (
+                          <span className="text-xs text-muted block">
+                            {item.opcionesSeleccionadas.map(o => o.opcion).join(', ')}
+                          </span>
+                        )}
+                        {item.notas && (
+                          <span className="text-xs text-muted block" style={{ fontStyle: 'italic' }}>
+                            Nota: {item.notas}
+                          </span>
+                        )}
                         <span className="cart-item-price">{moneda}{(item.precio * item.cantidad).toFixed(2)}</span>
                       </div>
                       
@@ -109,14 +168,14 @@ export default function CheckoutModal({ isOpen, onClose, colorPrimario = '#3182c
                         <div className="cart-mini-qty">
                           <button 
                             type="button"
-                            onClick={() => updateQuantity(item.id, item.cantidad - 1)}
+                            onClick={() => updateQuantity(key, item.cantidad - 1)}
                           >
                             <Minus size={14} />
                           </button>
                           <span>{item.cantidad}</span>
                           <button 
                             type="button"
-                            onClick={() => updateQuantity(item.id, item.cantidad + 1)}
+                            onClick={() => updateQuantity(key, item.cantidad + 1)}
                           >
                             <Plus size={14} />
                           </button>
@@ -124,7 +183,7 @@ export default function CheckoutModal({ isOpen, onClose, colorPrimario = '#3182c
                         
                         <button 
                           type="button"
-                          onClick={() => removeFromCart(item.id)}
+                          onClick={() => removeFromCart(key)}
                           className="cart-item-delete"
                           title="Eliminar del carrito"
                         >
@@ -132,7 +191,7 @@ export default function CheckoutModal({ isOpen, onClose, colorPrimario = '#3182c
                         </button>
                       </div>
                     </div>
-                  ))}
+                  );})}
                   <div className="border-t flex justify-between items-center text-lg font-bold" style={{ marginTop: '0.5rem', paddingTop: '0.5rem' }}>
                     <span>Total</span>
                     <span style={{ color: colorPrimario }}>{moneda}{getTotal().toFixed(2)}</span>
@@ -143,7 +202,45 @@ export default function CheckoutModal({ isOpen, onClose, colorPrimario = '#3182c
 
             {items.length > 0 && (
               <form onSubmit={handleSubmit} className="flex flex-col">
-                <h3 className="font-semibold mb-4">Datos de Contacto</h3>
+                <h3 className="font-semibold mb-4">Datos del Pedido</h3>
+                {tieneModalidades && (
+                  <div className="form-group">
+                    <label className="form-label">Modalidad de Servicio</label>
+                    <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
+                      {aceptaMesa && (
+                        <button
+                          type="button"
+                          onClick={() => setTipoServicio('MESA')}
+                          className={`btn ${tipoServicio === 'MESA' ? 'btn-primary' : 'btn-secondary'}`}
+                          style={{ flex: 1, padding: '0.45rem 0.6rem', fontSize: '0.85rem' }}
+                        >
+                          En Mesa
+                        </button>
+                      )}
+                      {aceptaParaLlevar && (
+                        <button
+                          type="button"
+                          onClick={() => setTipoServicio('PARA_LLEVAR')}
+                          className={`btn ${tipoServicio === 'PARA_LLEVAR' ? 'btn-primary' : 'btn-secondary'}`}
+                          style={{ flex: 1, padding: '0.45rem 0.6rem', fontSize: '0.85rem' }}
+                        >
+                          Para Llevar
+                        </button>
+                      )}
+                      {aceptaDelivery && (
+                        <button
+                          type="button"
+                          onClick={() => setTipoServicio('DELIVERY')}
+                          className={`btn ${tipoServicio === 'DELIVERY' ? 'btn-primary' : 'btn-secondary'}`}
+                          style={{ flex: 1, padding: '0.45rem 0.6rem', fontSize: '0.85rem' }}
+                        >
+                          Delivery
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                )}
+
                 <div className="form-group">
                   <label className="form-label">Nombre Completo</label>
                   <input type="text" required value={cliente} onChange={e=>setCliente(e.target.value)} className="form-input" />
@@ -152,10 +249,26 @@ export default function CheckoutModal({ isOpen, onClose, colorPrimario = '#3182c
                   <label className="form-label">Teléfono</label>
                   <input type="tel" required value={telefono} onChange={e=>setTelefono(e.target.value)} className="form-input" />
                 </div>
-                <div className="form-group">
-                  <label className="form-label">Dirección de Entrega</label>
-                  <textarea required value={direccion} onChange={e=>setDireccion(e.target.value)} className="form-input" style={{ minHeight: '80px', resize: 'vertical' }} />
-                </div>
+
+                {(!esMenuDigital || (tieneModalidades && tipoServicio === 'DELIVERY' && aceptaDelivery)) && (
+                  <div className="form-group">
+                    <label className="form-label">Dirección de Entrega</label>
+                    <textarea required value={direccion} onChange={e=>setDireccion(e.target.value)} className="form-input" style={{ minHeight: '80px', resize: 'vertical' }} />
+                  </div>
+                )}
+
+                {esMenuDigital && (
+                  <div className="form-group">
+                    <label className="form-label">Notas o aclaraciones (opcional)</label>
+                    <textarea
+                      value={notas}
+                      onChange={e => setNotas(e.target.value)}
+                      placeholder="Cubiertos, alergias, indicaciones..."
+                      className="form-input"
+                      style={{ minHeight: '60px', resize: 'vertical' }}
+                    />
+                  </div>
+                )}
                 <button 
                   type="submit" 
                   disabled={loading}

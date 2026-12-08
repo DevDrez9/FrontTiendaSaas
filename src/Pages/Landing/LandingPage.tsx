@@ -6,8 +6,10 @@ import "./LandingPage.css";
 
 export default function LandingPage() {
   const [isAnnual, setIsAnnual] = useState(false);
+  const [businessType, setBusinessType] = useState<"CATALOGO" | "MENU_DIGITAL">("CATALOGO");
   const [demoPlan, setDemoPlan] = useState<PlanKey>("avanzado");
   const location = useLocation();
+  const esMenu = businessType === "MENU_DIGITAL";
 
   useEffect(() => {
     if (location.hash) {
@@ -49,14 +51,15 @@ export default function LandingPage() {
           <div className="hero-bg-glow"></div>
           <div className="container hero-content animate-slide-up">
             <h1 className="hero-title">
-              Crea tu tienda en línea en <span className="hero-title-highlight">minutos</span>
+              Crea tu {esMenu ? "menú digital" : "tienda en línea"} en <span className="hero-title-highlight">minutos</span>
             </h1>
             <p className="hero-subtitle">
-              Gestiona tus productos, categorías y ventas desde un panel de control intuitivo.
-              Elige el plan que mejor se adapte a ti.
+              {esMenu
+                ? "Digitaliza la carta de tu restaurante, café o bar con QR por mesa, modificadores y pedidos al instante."
+                : "Gestiona tus productos, categorías y ventas desde un panel de control intuitivo. Elige el plan que mejor se adapte a ti."}
             </p>
             <div className="hero-actions">
-              <Link to="/register" className="btn btn-primary">
+              <Link to={`/register?tipo=${businessType}`} className="btn btn-primary">
                 Comenzar Gratis
               </Link>
               <a href="#demo" className="btn btn-secondary">
@@ -73,6 +76,23 @@ export default function LandingPage() {
         <section id="pricing" className="pricing-section">
           <div className="container">
             <h2 className="section-title">Planes Simples y Transparentes</h2>
+
+            <div className="pricing-toggle-container" style={{ marginBottom: '1rem' }}>
+              <div className="pricing-toggle">
+                <button
+                  className={businessType === 'CATALOGO' ? 'active-primary' : ''}
+                  onClick={() => setBusinessType('CATALOGO')}
+                >
+                  🛍️ Tienda / Catálogo
+                </button>
+                <button
+                  className={businessType === 'MENU_DIGITAL' ? 'active-primary' : ''}
+                  onClick={() => setBusinessType('MENU_DIGITAL')}
+                >
+                  🍽️ Restaurante / Menú Digital
+                </button>
+              </div>
+            </div>
             
             <div className="pricing-toggle-container">
               <div className="pricing-toggle">
@@ -95,19 +115,30 @@ export default function LandingPage() {
               {/* Basic Plan */}
               <div className="card pricing-card animate-slide-up">
                 <h3 className="card-title">Plan Básico</h3>
-                <p className="card-desc">Ideal para pequeños comercios que necesitan un catálogo simple.</p>
+                <p className="card-desc">
+                  {esMenu
+                    ? "Ideal para cafés o locales que necesitan un menú QR ágil y directo."
+                    : "Ideal para pequeños comercios que necesitan un catálogo simple."}
+                </p>
                 <div className="price-tag">
-                  Bs{isAnnual ? '99.90' : '9.99'}<span>/{isAnnual ? 'año' : 'mes'}</span>
+                  Bs{esMenu ? (isAnnual ? '149.90' : '14.99') : (isAnnual ? '99.90' : '9.99')}<span>/{isAnnual ? 'año' : 'mes'}</span>
                 </div>
                 
                 <ul className="features-list">
-                  <li>Límite de 20 productos</li>
-                  <li>1 imagen por producto</li>
-                  <li>Gestión de inventario</li>
+                  <li>Límite de 20 {esMenu ? "platillos" : "productos"}</li>
+                  <li>1 imagen por {esMenu ? "platillo" : "producto"}</li>
+                  {esMenu ? (
+                    <>
+                      <li>QR general y por mesa</li>
+                      <li>Switch de disponible / agotado</li>
+                    </>
+                  ) : (
+                    <li>Gestión de inventario</li>
+                  )}
                 </ul>
                 
                 <div className="pricing-card-actions">
-                  <Link to="/register" className="btn btn-secondary w-full">
+                  <Link to={`/register?tipo=${businessType}`} className="btn btn-secondary w-full">
                     Empezar Básico
                   </Link>
                   <button
@@ -115,7 +146,7 @@ export default function LandingPage() {
                     className="btn-preview-plan"
                     onClick={() => verDemoDePlan("basico")}
                   >
-                    <Eye size={15} /> Ver cómo se ve tu tienda
+                    <Eye size={15} /> Ver cómo se ve tu {esMenu ? "menú" : "tienda"}
                   </button>
                 </div>
               </div>
@@ -124,20 +155,33 @@ export default function LandingPage() {
               <div className="card pricing-card recommended animate-slide-up" style={{ animationDelay: '100ms' }}>
                 <div className="pricing-badge">RECOMENDADO</div>
                 <h3 className="card-title">Plan Avanzado</h3>
-                <p className="card-desc">Para negocios que buscan una experiencia de compra completa.</p>
+                <p className="card-desc">
+                  {esMenu
+                    ? "Para restaurantes que reciben pedidos en mesa, para llevar y delivery."
+                    : "Para negocios que buscan una experiencia de compra completa."}
+                </p>
                 <div className="price-tag">
-                  Bs{isAnnual ? '299.90' : '29.99'}<span>/{isAnnual ? 'año' : 'mes'}</span>
+                  Bs{esMenu ? (isAnnual ? '349.90' : '34.99') : (isAnnual ? '299.90' : '29.99')}<span>/{isAnnual ? 'año' : 'mes'}</span>
                 </div>
                 
                 <ul className="features-list">
-                  <li>Límite de 40 productos</li>
-                  <li>1 imagen por producto</li>
-                  <li>Tienda con diseño completo y categorías</li>
-                  <li>Banners promocionales</li>
+                  <li>Límite de 40 {esMenu ? "platillos" : "productos"}</li>
+                  <li>1 imagen por {esMenu ? "platillo" : "producto"}</li>
+                  {esMenu ? (
+                    <>
+                      <li>Menú por secciones ordenadas y QR por mesa</li>
+                      <li>Extras, tamaños y notas por platillo</li>
+                    </>
+                  ) : (
+                    <>
+                      <li>Tienda con diseño completo y categorías</li>
+                      <li>Banners promocionales</li>
+                    </>
+                  )}
                 </ul>
                 
                 <div className="pricing-card-actions">
-                  <Link to="/register" className="btn btn-primary w-full">
+                  <Link to={`/register?tipo=${businessType}`} className="btn btn-primary w-full">
                     Empezar Avanzado
                   </Link>
                   <button
@@ -145,7 +189,7 @@ export default function LandingPage() {
                     className="btn-preview-plan"
                     onClick={() => verDemoDePlan("avanzado")}
                   >
-                    <Eye size={15} /> Ver cómo se ve tu tienda
+                    <Eye size={15} /> Ver cómo se ve tu {esMenu ? "menú" : "tienda"}
                   </button>
                 </div>
               </div>
@@ -153,20 +197,28 @@ export default function LandingPage() {
               {/* Profesional Plan */}
               <div className="card pricing-card animate-slide-up" style={{ animationDelay: '200ms' }}>
                 <h3 className="card-title">Plan Profesional</h3>
-                <p className="card-desc">Para marcas que necesitan mayor catálogo y mejor presentación visual.</p>
+                <p className="card-desc">
+                  {esMenu
+                    ? "Para restaurantes con carta amplia, múltiples sucursales o alta demanda."
+                    : "Para marcas que necesitan mayor catálogo y mejor presentación visual."}
+                </p>
                 <div className="price-tag">
-                  Bs{isAnnual ? '599.90' : '59.99'}<span>/{isAnnual ? 'año' : 'mes'}</span>
+                  Bs{esMenu ? (isAnnual ? '649.90' : '64.99') : (isAnnual ? '599.90' : '59.99')}<span>/{isAnnual ? 'año' : 'mes'}</span>
                 </div>
                 
                 <ul className="features-list">
                   <li>Todo lo del Plan Avanzado</li>
-                  <li>Catálogo expandido (Hasta 80 productos)</li>
-                  <li>Múltiples imágenes (Max 4 por producto)</li>
-                  <li>Página de detalle interactiva de productos</li>
+                  <li>{esMenu ? "Carta expandida (Hasta 80 platillos)" : "Catálogo expandido (Hasta 80 productos)"}</li>
+                  <li>Múltiples imágenes (Max 4 por {esMenu ? "platillo" : "producto"})</li>
+                  {esMenu ? (
+                    <li>Etiquetas dietéticas y control de horarios</li>
+                  ) : (
+                    <li>Página de detalle interactiva de productos</li>
+                  )}
                 </ul>
                 
                 <div className="pricing-card-actions">
-                  <Link to="/register" className="btn btn-secondary w-full">
+                  <Link to={`/register?tipo=${businessType}`} className="btn btn-secondary w-full">
                     Empezar Profesional
                   </Link>
                   <button
@@ -174,7 +226,7 @@ export default function LandingPage() {
                     className="btn-preview-plan"
                     onClick={() => verDemoDePlan("profesional")}
                   >
-                    <Eye size={15} /> Ver cómo se ve tu tienda
+                    <Eye size={15} /> Ver cómo se ve tu {esMenu ? "menú" : "tienda"}
                   </button>
                 </div>
               </div>

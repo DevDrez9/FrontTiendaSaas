@@ -31,7 +31,16 @@ export default function ProductosDashboard() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isEditMode, setIsEditMode] = useState(false);
   const [currentEditId, setCurrentEditId] = useState<number | null>(null);
-  const [formProd, setFormProd] = useState({ nombre: '', precio: '', categoriaId: '', descripcion: '' });
+  const [formProd, setFormProd] = useState({
+    nombre: '',
+    precio: '',
+    categoriaId: '',
+    descripcion: '',
+    disponible: true,
+    orden: 0,
+    etiquetas: [] as string[],
+    opciones: [] as { nombre: string; obligatorio: boolean; multiple: boolean; opciones: { nombre: string; precioExtra: number }[] }[],
+  });
   const [imagenFiles, setImagenFiles] = useState<File[]>([]);
   const [existingImages, setExistingImages] = useState<any[]>([]);
   const [imagesModified, setImagesModified] = useState(false);
@@ -115,7 +124,14 @@ export default function ProductosDashboard() {
         descripcion: formProd.descripcion,
         precio: parseFloat(formProd.precio),
         tiendaId: storeData.id,
+        disponible: formProd.disponible,
+        orden: Number(formProd.orden) || 0,
+        etiquetas: formProd.etiquetas,
+        opciones: formProd.opciones,
       };
+      if (storeData?.tipo === 'MENU_DIGITAL') {
+        payload.controlarStock = false;
+      }
 
       let allImageUrls: string[] = [];
       if (isEditMode) {
@@ -164,7 +180,16 @@ export default function ProductosDashboard() {
     setIsModalOpen(false);
     setIsEditMode(false);
     setCurrentEditId(null);
-    setFormProd({ nombre: '', precio: '', categoriaId: '', descripcion: '' });
+    setFormProd({
+      nombre: '',
+      precio: '',
+      categoriaId: '',
+      descripcion: '',
+      disponible: true,
+      orden: 0,
+      etiquetas: [],
+      opciones: [],
+    });
     setImagenFiles([]);
     setExistingImages([]);
     setImagesModified(false);
@@ -177,7 +202,11 @@ export default function ProductosDashboard() {
       nombre: p.nombre, 
       precio: p.precio.toString(), 
       categoriaId: p.categoriaId ? p.categoriaId.toString() : '',
-      descripcion: p.descripcion || '' 
+      descripcion: p.descripcion || '',
+      disponible: p.disponible ?? true,
+      orden: p.orden ?? 0,
+      etiquetas: Array.isArray(p.etiquetas) ? p.etiquetas : [],
+      opciones: Array.isArray(p.opciones) ? p.opciones : [],
     });
     setImagenFiles([]);
     setExistingImages(p.imagenes?.length > 0 ? p.imagenes : (p.imagenUrl ? [{url: p.imagenUrl}] : []));
@@ -186,18 +215,34 @@ export default function ProductosDashboard() {
   };
 
   const handleOpenCreate = () => {
-    const limiteProductos = storeData.limiteProductosPersonalizado !== null 
-      ? storeData.limiteProductosPersonalizado 
-      : storeData.plan?.limiteProductos;
-
-    // We can't simply check productos.length because of pagination, we need total count.
-    // Assuming backend enforces limit, but for frontend alert, we might rely on a totalCount if available.
-    // If not, we just open and let backend reject.
     setIsEditMode(false);
     setCurrentEditId(null);
-    setFormProd({ nombre: '', precio: '', categoriaId: '', descripcion: '' });
+    setFormProd({
+      nombre: '',
+      precio: '',
+      categoriaId: '',
+      descripcion: '',
+      disponible: true,
+      orden: 0,
+      etiquetas: [],
+      opciones: [],
+    });
     setImagenFiles([]);
     setIsModalOpen(true);
+  };
+
+  const handleToggleDisponible = async (p: any) => {
+    try {
+      const nuevoEstado = !(p.disponible ?? true);
+      await axios.patch(`${import.meta.env.VITE_API_URL || 'http://localhost:3000'}/producto/${p.id}`, {
+        disponible: nuevoEstado,
+      }, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      setProductos((prev) => prev.map((item) => item.id === p.id ? { ...item, disponible: nuevoEstado } : item));
+    } catch (err) {
+      alert('Error al actualizar disponibilidad');
+    }
   };
 
   const handleDelete = async (id: number) => {
@@ -237,29 +282,42 @@ export default function ProductosDashboard() {
     );
   }
 
+  const esMenu = storeData?.tipo === 'MENU_DIGITAL';
+
   return (
     <div className="p-8">
       <div className="flex justify-between items-center mb-8">
         <div>
-          <h1 className="text-2xl font-bold">Catálogo de Productos</h1>
-          <p className="text-muted">Gestiona los productos de {storeData.nombre}</p>
+          <h1 className="text-2xl font-bold">{esMenu ? 'Menú Digital (Platillos)' : 'Catálogo de Productos'}</h1>
+          <p className="text-muted">Gestiona los {esMenu ? 'platillos' : 'productos'} de {storeData.nombre}</p>
         </div>
         <button className="btn btn-primary" onClick={handleOpenCreate}>
-          <Plus size={20} /> Nuevo Producto
+          <Plus size={20} /> {esMenu ? 'Nuevo Platillo' : 'Nuevo Producto'}
         </button>
       </div>
 
       {productos.length === 0 ? (
         <div className="empty-state">
-          {page > 1 ? 'No hay productos en esta página.' : 'Aún no tienes productos. ¡Agrega el primero!'}
+          {page > 1 ? 'No hay registros en esta página.' : `Aún no tienes ${esMenu ? 'platillos' : 'productos'}. ¡Agrega el primero!`}
         </div>
       ) : (
         <div className="dashboard-products-grid">
           {productos.map(p => (
-            <div key={p.id} className="card p-4">
+            <div key={p.id} className="card p-4" style={{ opacity: p.disponible === false ? 0.7 : 1 }}>
               {p.imagenUrl && <img src={p.imagenUrl} alt={p.nombre} className="prod-img" />}
-              <h4 className="font-semibold mb-2">{p.nombre}</h4>
-              <div className="prod-price">${p.precio}</div>
+              <div className="flex justify-between items-start gap-2 mb-2">
+                <h4 className="font-semibold m-0">{p.nombre}</h4>
+                <button
+                  type="button"
+                  onClick={() => handleToggleDisponible(p)}
+                  className={`badge ${p.disponible === false ? 'badge-danger' : 'badge-success'}`}
+                  style={{ cursor: 'pointer', border: 'none', fontSize: '0.72rem' }}
+                  title="Cambiar disponibilidad"
+                >
+                  {p.disponible === false ? 'Agotado' : 'Disponible'}
+                </button>
+              </div>
+              <div className="prod-price">Bs {p.precio}</div>
               <div className="flex gap-2 mt-4">
                 <button className="btn btn-secondary flex-1 justify-center" onClick={() => handleOpenEdit(p)}>
                   Editar
@@ -300,12 +358,16 @@ export default function ProductosDashboard() {
         <div className="modal-overlay">
           <div className="modal-content animate-slide-up">
             <div className="modal-header">
-              <h3>{isEditMode ? 'Editar Producto' : 'Crear Nuevo Producto'}</h3>
+              <h3>
+                {isEditMode
+                  ? (esMenu ? 'Editar Platillo' : 'Editar Producto')
+                  : (esMenu ? 'Crear Nuevo Platillo' : 'Crear Nuevo Producto')}
+              </h3>
             </div>
             <div className="modal-body">
               <form onSubmit={handleSaveProduct}>
                 <div className="form-group">
-                  <label className="form-label">Nombre del Producto</label>
+                  <label className="form-label">{esMenu ? 'Nombre del Platillo' : 'Nombre del Producto'}</label>
                   <input 
                     type="text" 
                     className="form-input" 
@@ -333,6 +395,175 @@ export default function ProductosDashboard() {
                     onChange={e => setFormProd({...formProd, descripcion: e.target.value})}
                   />
                 </div>
+                <div className="flex gap-4">
+                  <div className="form-group flex-1">
+                    <label className="form-label">Orden</label>
+                    <input
+                      type="number"
+                      className="form-input"
+                      value={formProd.orden}
+                      onChange={e => setFormProd({ ...formProd, orden: Number(e.target.value) })}
+                    />
+                  </div>
+                  <div className="form-group flex-1 flex items-center" style={{ paddingTop: '1.5rem' }}>
+                    <label className="flex items-center gap-2 text-sm" style={{ cursor: 'pointer' }}>
+                      <input
+                        type="checkbox"
+                        checked={formProd.disponible}
+                        onChange={e => setFormProd({ ...formProd, disponible: e.target.checked })}
+                      />
+                      Disponible para pedir
+                    </label>
+                  </div>
+                </div>
+
+                {esMenu && (
+                  <>
+                    <div className="form-group">
+                      <label className="form-label">Etiquetas dietéticas</label>
+                      <div className="flex flex-wrap" style={{ gap: '0.75rem' }}>
+                        {[
+                          { id: 'vegetariano', label: '🥗 Vegetariano' },
+                          { id: 'vegano', label: '🌱 Vegano' },
+                          { id: 'picante', label: '🌶️ Picante' },
+                          { id: 'sin_gluten', label: '🌾 Sin Gluten' },
+                        ].map((tag) => {
+                          const active = formProd.etiquetas.includes(tag.id);
+                          return (
+                            <label key={tag.id} className="flex items-center gap-1 text-sm" style={{ cursor: 'pointer' }}>
+                              <input
+                                type="checkbox"
+                                checked={active}
+                                onChange={() => {
+                                  const next = active
+                                    ? formProd.etiquetas.filter((t) => t !== tag.id)
+                                    : [...formProd.etiquetas, tag.id];
+                                  setFormProd({ ...formProd, etiquetas: next });
+                                }}
+                              />
+                              {tag.label}
+                            </label>
+                          );
+                        })}
+                      </div>
+                    </div>
+
+                    <div className="form-group">
+                      <div className="flex justify-between items-center mb-2">
+                        <label className="form-label m-0">Modificadores / Extras (opcional)</label>
+                        <button
+                          type="button"
+                          className="btn btn-secondary"
+                          style={{ padding: '0.25rem 0.6rem', fontSize: '0.8rem' }}
+                          onClick={() =>
+                            setFormProd({
+                              ...formProd,
+                              opciones: [
+                                ...formProd.opciones,
+                                { nombre: 'Extras', obligatorio: false, multiple: true, opciones: [{ nombre: '', precioExtra: 0 }] },
+                              ],
+                            })
+                          }
+                        >
+                          + Agregar grupo
+                        </button>
+                      </div>
+                      {formProd.opciones.map((g, gIdx) => (
+                        <div key={gIdx} className="mb-3 p-3" style={{ border: '1px solid #e5e7eb', borderRadius: '0.5rem' }}>
+                          <div className="flex gap-2 mb-2 items-center">
+                            <input
+                              type="text"
+                              className="form-input flex-1"
+                              placeholder="Ej. Tamaño o Extras"
+                              value={g.nombre}
+                              onChange={(e) => {
+                                const copy = [...formProd.opciones];
+                                copy[gIdx].nombre = e.target.value;
+                                setFormProd({ ...formProd, opciones: copy });
+                              }}
+                            />
+                            <label className="text-xs flex items-center gap-1">
+                              <input
+                                type="checkbox"
+                                checked={g.obligatorio}
+                                onChange={(e) => {
+                                  const copy = [...formProd.opciones];
+                                  copy[gIdx].obligatorio = e.target.checked;
+                                  setFormProd({ ...formProd, opciones: copy });
+                                }}
+                              />
+                              Oblig.
+                            </label>
+                            <label className="text-xs flex items-center gap-1">
+                              <input
+                                type="checkbox"
+                                checked={g.multiple}
+                                onChange={(e) => {
+                                  const copy = [...formProd.opciones];
+                                  copy[gIdx].multiple = e.target.checked;
+                                  setFormProd({ ...formProd, opciones: copy });
+                                }}
+                              />
+                              Múltiple
+                            </label>
+                            <button
+                              type="button"
+                              className="btn btn-danger"
+                              style={{ padding: '0.2rem 0.5rem', fontSize: '0.75rem' }}
+                              onClick={() => {
+                                const copy = [...formProd.opciones];
+                                copy.splice(gIdx, 1);
+                                setFormProd({ ...formProd, opciones: copy });
+                              }}
+                            >
+                              ✕
+                            </button>
+                          </div>
+                          {g.opciones.map((op, oIdx) => (
+                            <div key={oIdx} className="flex gap-2 mb-1 items-center">
+                              <input
+                                type="text"
+                                className="form-input flex-1"
+                                placeholder="Opción (ej. Queso extra)"
+                                value={op.nombre}
+                                onChange={(e) => {
+                                  const copy = [...formProd.opciones];
+                                  copy[gIdx].opciones[oIdx].nombre = e.target.value;
+                                  setFormProd({ ...formProd, opciones: copy });
+                                }}
+                              />
+                              <input
+                                type="number"
+                                className="form-input"
+                                style={{ width: '90px' }}
+                                placeholder="+Precio"
+                                step="0.01"
+                                value={op.precioExtra}
+                                onChange={(e) => {
+                                  const copy = [...formProd.opciones];
+                                  copy[gIdx].opciones[oIdx].precioExtra = Number(e.target.value);
+                                  setFormProd({ ...formProd, opciones: copy });
+                                }}
+                              />
+                            </div>
+                          ))}
+                          <button
+                            type="button"
+                            className="text-xs text-primary mt-1"
+                            style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 0 }}
+                            onClick={() => {
+                              const copy = [...formProd.opciones];
+                              copy[gIdx].opciones.push({ nombre: '', precioExtra: 0 });
+                              setFormProd({ ...formProd, opciones: copy });
+                            }}
+                          >
+                            + Añadir opción
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  </>
+                )}
                 <div className="form-group">
                   <label className="form-label">
                     Imágenes del Producto 

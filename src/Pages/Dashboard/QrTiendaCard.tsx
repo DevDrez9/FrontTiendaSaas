@@ -15,31 +15,40 @@ interface QrTiendaCardProps {
   nombreTienda: string;
   dominio: string;
   colorPrimario?: string;
+  esMenu?: boolean;
+  aceptaMesa?: boolean;
 }
 
 export default function QrTiendaCard({
   nombreTienda,
   dominio,
   colorPrimario = '#2563eb',
+  esMenu = false,
+  aceptaMesa = false,
 }: QrTiendaCardProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const [conMarco, setConMarco] = useState<boolean>(true);
+  const [numeroMesa, setNumeroMesa] = useState<string>('');
   const [copiadoLink, setCopiadoLink] = useState<boolean>(false);
   const [copiadaImg, setCopiadaImg] = useState<boolean>(false);
   const [compartiendo, setCompartiendo] = useState<boolean>(false);
 
-  const urlTienda = `${window.location.origin}/${dominio}`;
+  const mesaLimpia = numeroMesa.trim();
+  const urlTienda =
+    esMenu && aceptaMesa && mesaLimpia
+      ? `${window.location.origin}/${dominio}?mesa=${encodeURIComponent(mesaLimpia)}`
+      : `${window.location.origin}/${dominio}`;
 
   useEffect(() => {
     if (!canvasRef.current || !dominio) return;
     renderStoreQrToCanvas(canvasRef.current, {
       url: urlTienda,
-      storeName: nombreTienda || 'Mi Tienda',
-      domain: dominio,
+      storeName: esMenu && aceptaMesa && mesaLimpia ? `${nombreTienda || 'Mi Menú'} · Mesa ${mesaLimpia}` : (nombreTienda || 'Mi Tienda'),
+      domain: esMenu && aceptaMesa && mesaLimpia ? `${dominio}?mesa=${mesaLimpia}` : dominio,
       accentColor: colorPrimario || '#2563eb',
       includeFrame: conMarco,
     });
-  }, [urlTienda, nombreTienda, dominio, colorPrimario, conMarco]);
+  }, [urlTienda, nombreTienda, dominio, colorPrimario, conMarco, esMenu, aceptaMesa, mesaLimpia]);
 
   const handleDescargar = () => {
     const canvas = canvasRef.current;
@@ -181,6 +190,22 @@ export default function QrTiendaCard({
               <ExternalLink size={14} />
             </a>
           </div>
+
+          {esMenu && aceptaMesa && (
+            <div className="mb-4">
+              <label className="form-label" style={{ display: 'block', marginBottom: '0.35rem' }}>
+                QR por Mesa (opcional)
+              </label>
+              <input
+                type="text"
+                className="form-input"
+                value={numeroMesa}
+                onChange={(e) => setNumeroMesa(e.target.value)}
+                placeholder="Ej. 1, 2, Terraza... (vacío = QR general)"
+                style={{ maxWidth: '300px' }}
+              />
+            </div>
+          )}
 
           {/* Selector de estilo de imagen */}
           <div className="mb-6">

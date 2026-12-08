@@ -86,7 +86,17 @@ export default function PedidosDashboard() {
                   <td>
                     <div className="font-medium">{pedido.cliente}</div>
                     <div className="text-sm text-muted">{pedido.telefono}</div>
-                    <div className="text-sm text-muted">{pedido.direccion}</div>
+                    {pedido.tipoServicio && (
+                      <div className="text-xs font-semibold text-primary mt-1">
+                        {pedido.tipoServicio === 'MESA'
+                          ? `🍽️ En Mesa${pedido.numeroMesa ? `: ${pedido.numeroMesa}` : ''}`
+                          : pedido.tipoServicio === 'PARA_LLEVAR'
+                            ? '🥡 Para Llevar'
+                            : '🛵 Delivery'}
+                      </div>
+                    )}
+                    {pedido.direccion && <div className="text-sm text-muted">{pedido.direccion}</div>}
+                    {pedido.notas && <div className="text-xs text-muted" style={{ fontStyle: 'italic' }}>Nota: {pedido.notas}</div>}
                   </td>
                   <td>{new Date(pedido.createdAt).toLocaleDateString()}</td>
                   <td className="font-bold text-primary">Bs{pedido.total}</td>

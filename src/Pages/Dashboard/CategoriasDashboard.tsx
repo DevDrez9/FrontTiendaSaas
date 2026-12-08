@@ -10,6 +10,7 @@ export default function CategoriasDashboard() {
   const [categorias, setCategorias] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [nuevaCategoria, setNuevaCategoria] = useState('');
+  const [nuevoOrden, setNuevoOrden] = useState<number>(0);
 
   const fetchData = async () => {
     try {
@@ -42,11 +43,13 @@ export default function CategoriasDashboard() {
     try {
       await axios.post(`${import.meta.env.VITE_API_URL || 'http://localhost:3000'}/categoria`, {
         nombre: nuevaCategoria,
+        orden: Number(nuevoOrden) || 0,
         tiendaId: storeData.id
       }, {
         headers: { Authorization: `Bearer ${token}` }
       });
       setNuevaCategoria('');
+      setNuevoOrden(0);
       fetchData();
     } catch (error) {
       alert('Error al crear categoría');
@@ -91,6 +94,15 @@ export default function CategoriasDashboard() {
             placeholder="Nombre de la nueva categoría"
             className="form-input flex-1"
             required
+          />
+          <input
+            type="number"
+            value={nuevoOrden}
+            onChange={(e) => setNuevoOrden(Number(e.target.value))}
+            placeholder="Orden"
+            title="Orden en el menú/catálogo"
+            className="form-input"
+            style={{ width: '90px' }}
           />
           <button type="submit" className="btn btn-primary w-auto">
             Añadir Categoría

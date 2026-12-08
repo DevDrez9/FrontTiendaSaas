@@ -1,10 +1,13 @@
 import { useState } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import { useNavigate, Link, useSearchParams } from 'react-router-dom';
 import axios from 'axios';
 import { useAuthStore } from '../../store/authStore';
 import './Auth.css';
 
 export default function RegisterPage() {
+  const [searchParams] = useSearchParams();
+  const initialTipo = searchParams.get('tipo') === 'MENU_DIGITAL' ? 'MENU_DIGITAL' : 'CATALOGO';
+  const [tipo, setTipo] = useState<'CATALOGO' | 'MENU_DIGITAL'>(initialTipo);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [nombre, setNombre] = useState('');
@@ -22,7 +25,8 @@ export default function RegisterPage() {
       const response = await axios.post(`${import.meta.env.VITE_API_URL || 'http://localhost:3000'}/auth/register`, {
         email,
         password,
-        nombre
+        nombre,
+        tipo
       });
 
       const { access_token, user, suscripcionActiva } = response.data;
@@ -46,7 +50,9 @@ export default function RegisterPage() {
       <div className="auth-left">
         <h1 className="text-4xl mb-4 text-center">Únete a micatalogo</h1>
         <p className="text-lg text-center" style={{ opacity: 0.9, maxWidth: '400px' }}>
-          Crea tu tienda en línea en minutos y comienza a vender a todo el mundo de inmediato.
+          {tipo === 'MENU_DIGITAL'
+            ? 'Crea tu menú digital con QR en minutos y recibe pedidos en mesa, para llevar o delivery.'
+            : 'Crea tu tienda en línea en minutos y comienza a vender a todo el mundo de inmediato.'}
         </p>
       </div>
 
@@ -59,16 +65,38 @@ export default function RegisterPage() {
 
           <form onSubmit={handleRegister} className="flex flex-col gap-4">
             {error && <div className="error-message animate-fade-in">{error}</div>}
+
+            <div className="form-group m-0">
+              <label className="form-label">¿Qué tipo de negocio vas a crear?</label>
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.5rem' }}>
+                <button
+                  type="button"
+                  onClick={() => setTipo('CATALOGO')}
+                  className={`btn ${tipo === 'CATALOGO' ? 'btn-primary' : 'btn-secondary'}`}
+                  style={{ padding: '0.6rem 0.75rem', fontSize: '0.85rem' }}
+                >
+                  🛍️ Tienda / Catálogo
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setTipo('MENU_DIGITAL')}
+                  className={`btn ${tipo === 'MENU_DIGITAL' ? 'btn-primary' : 'btn-secondary'}`}
+                  style={{ padding: '0.6rem 0.75rem', fontSize: '0.85rem' }}
+                >
+                  🍽️ Menú Digital
+                </button>
+              </div>
+            </div>
             
             <div className="form-group m-0">
-              <label className="form-label">Nombre de tu Comercio o Responsable</label>
+              <label className="form-label">{tipo === 'MENU_DIGITAL' ? 'Nombre de tu Restaurante o Local' : 'Nombre de tu Comercio o Responsable'}</label>
               <input
                 type="text"
                 required
                 value={nombre}
                 onChange={(e) => setNombre(e.target.value)}
                 className="form-input"
-                placeholder="Mi Super Tienda"
+                placeholder={tipo === 'MENU_DIGITAL' ? 'Restaurante Sabores del Valle' : 'Mi Super Tienda'}
               />
             </div>
 
