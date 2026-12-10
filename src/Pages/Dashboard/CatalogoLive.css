@@ -1,0 +1,334 @@
+/* CatalogoLive.css - Vista optimizada para televisores y transmisiones en vivo */
+
+.live-tv-root {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  user-select: none;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.live-tv-root.theme-dark {
+  background: radial-gradient(circle at 50% 15%, #1e293b 0%, #0b0f19 65%, #05070d 100%);
+  color: #f8fafc;
+}
+
+.live-tv-root.theme-light {
+  background: radial-gradient(circle at 50% 15%, #ffffff 0%, #f1f5f9 75%, #e2e8f0 100%);
+  color: #0f172a;
+}
+
+.live-tv-root.cursor-hidden {
+  cursor: none;
+}
+
+/* Header superior discreto y legible a distancia */
+.live-tv-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: clamp(14px, 2.4vh, 32px) clamp(24px, 3.5vw, 56px);
+  z-index: 10;
+  flex-shrink: 0;
+}
+
+.live-tv-brand {
+  display: flex;
+  align-items: center;
+  gap: clamp(12px, 1.8vh, 24px);
+  min-width: 0;
+}
+
+.live-tv-logo {
+  height: clamp(40px, 6vh, 76px);
+  width: auto;
+  max-width: clamp(100px, 14vw, 200px);
+  object-fit: contain;
+  border-radius: 12px;
+  image-rendering: -webkit-optimize-contrast;
+}
+
+.live-tv-title-group {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.live-tv-store-name {
+  font-size: clamp(1.35rem, 3.2vh, 2.75rem);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  margin: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.live-tv-subtitle {
+  font-size: clamp(0.8rem, 1.5vh, 1.15rem);
+  opacity: 0.72;
+  margin: 4px 0 0 0;
+  font-weight: 500;
+}
+
+.live-tv-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: clamp(8px, 1vh, 12px);
+  padding: clamp(6px, 1vh, 12px) clamp(14px, 1.8vw, 24px);
+  border-radius: 9999px;
+  font-size: clamp(0.85rem, 1.6vh, 1.25rem);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  background: rgba(239, 68, 68, 0.16);
+  border: 1px solid rgba(239, 68, 68, 0.45);
+  color: #f87171;
+  flex-shrink: 0;
+}
+
+.theme-light .live-tv-badge {
+  background: rgba(239, 68, 68, 0.1);
+  color: #dc2626;
+}
+
+.live-tv-dot {
+  width: clamp(8px, 1.1vh, 13px);
+  height: clamp(8px, 1.1vh, 13px);
+  border-radius: 50%;
+  background-color: #ef4444;
+  box-shadow: 0 0 12px #ef4444;
+  animation: livePulse 1.6s ease-in-out infinite;
+}
+
+@keyframes livePulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.45; transform: scale(0.85); }
+}
+
+/* Carril del scroll horizontal infinito */
+.live-tv-stage {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  overflow: hidden;
+  position: relative;
+  padding: clamp(8px, 1.5vh, 24px) 0;
+}
+
+.live-tv-track {
+  display: flex;
+  align-items: stretch;
+  will-change: transform;
+  transform: translate3d(0, 0, 0);
+}
+
+.live-tv-set {
+  display: flex;
+  align-items: stretch;
+  gap: clamp(20px, 2.8vw, 44px);
+  padding-right: clamp(20px, 2.8vw, 44px);
+  flex-shrink: 0;
+}
+
+/* Card grande para TV */
+.live-tv-card {
+  width: clamp(260px, 44vh, 520px);
+  height: clamp(360px, 72vh, 840px);
+  border-radius: clamp(18px, 2.4vh, 32px);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.theme-dark .live-tv-card {
+  background: rgba(30, 41, 59, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 0 24px 48px -12px rgba(0, 0, 0, 0.65);
+  backdrop-filter: blur(12px);
+}
+
+.theme-light .live-tv-card {
+  background: #ffffff;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  box-shadow: 0 20px 40px -12px rgba(15, 23, 42, 0.16);
+}
+
+.live-tv-image-box {
+  position: relative;
+  width: 100%;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  background: rgba(15, 23, 42, 0.45);
+}
+
+.theme-light .live-tv-image-box {
+  background: #f8fafc;
+}
+
+.live-tv-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  image-rendering: -webkit-optimize-contrast;
+}
+
+.live-tv-no-image {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  opacity: 0.45;
+  font-size: clamp(0.95rem, 1.8vh, 1.35rem);
+}
+
+.live-tv-tag {
+  position: absolute;
+  top: clamp(12px, 1.8vh, 22px);
+  left: clamp(12px, 1.8vh, 22px);
+  padding: clamp(5px, 0.8vh, 10px) clamp(12px, 1.4vw, 18px);
+  border-radius: 9999px;
+  font-size: clamp(0.75rem, 1.4vh, 1.05rem);
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.3);
+}
+
+.live-tv-tag.offer {
+  background: #ef4444;
+  color: #ffffff;
+}
+
+.live-tv-tag.new {
+  background: #10b981;
+  color: #ffffff;
+}
+
+/* Info y precio debajo de la imagen */
+.live-tv-card-body {
+  padding: clamp(14px, 2.2vh, 28px) clamp(16px, 2.2vh, 28px);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: clamp(8px, 1.2vh, 16px);
+  flex-shrink: 0;
+}
+
+.live-tv-product-name {
+  font-size: clamp(1.1rem, 2.5vh, 2.1rem);
+  font-weight: 700;
+  line-height: 1.2;
+  margin: 0;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.live-tv-price-row {
+  display: flex;
+  align-items: baseline;
+  gap: clamp(10px, 1.4vh, 18px);
+  flex-wrap: wrap;
+}
+
+.live-tv-price {
+  font-size: clamp(1.5rem, 3.8vh, 3.1rem);
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+
+.live-tv-old-price {
+  font-size: clamp(1rem, 2vh, 1.55rem);
+  text-decoration: line-through;
+  opacity: 0.55;
+  font-weight: 600;
+}
+
+/* Barra de controles flotante que se oculta automáticamente */
+.live-tv-controls {
+  position: fixed;
+  bottom: clamp(16px, 2.5vh, 32px);
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border-radius: 9999px;
+  background: rgba(15, 23, 42, 0.88);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  backdrop-filter: blur(14px);
+  color: #f8fafc;
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.45);
+  z-index: 50;
+  transition: opacity 0.35s ease, transform 0.35s ease;
+}
+
+.live-tv-controls.hidden {
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, 16px);
+}
+
+.live-tv-ctrl-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px;
+  border-radius: 9999px;
+  border: none;
+  background: transparent;
+  color: #e2e8f0;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.live-tv-ctrl-btn:hover {
+  background: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+}
+
+.live-tv-ctrl-btn.active {
+  background: rgba(255, 255, 255, 0.2);
+  color: #ffffff;
+}
+
+.live-tv-ctrl-divider {
+  width: 1px;
+  height: 20px;
+  background: rgba(255, 255, 255, 0.16);
+}
+
+/* Estados vacíos / carga */
+.live-tv-center {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 2rem;
+  gap: 1rem;
+}

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import axios from 'axios';
 import { useAuthStore } from '../../store/authStore';
-import { ExternalLink, Package, ShoppingCart, TrendingUp } from 'lucide-react';
+import { ExternalLink, Package, ShoppingCart, TrendingUp, Tv } from 'lucide-react';
 import QrTiendaCard from './QrTiendaCard';
 import './Dashboard.css';
 
@@ -43,15 +43,26 @@ export default function DashboardHome() {
           <h1 className="text-3xl font-bold">Panel General</h1>
           <p className="text-muted">Bienvenido al resumen de {storeData.nombre}</p>
         </div>
-        <a 
-          href={`/${storeData.dominio}`} 
-          target="_blank" 
-          rel="noreferrer"
-          className="btn btn-primary shadow-sm"
-        >
-          <ExternalLink size={20} />
-          Ver mi Tienda Virtual
-        </a>
+        <div className="flex flex-wrap gap-3">
+          <a 
+            href="/catalogo-live" 
+            target="_blank" 
+            rel="noreferrer"
+            className="btn btn-secondary shadow-sm"
+          >
+            <Tv size={20} />
+            Catálogo Live
+          </a>
+          <a 
+            href={`/${storeData.dominio}`} 
+            target="_blank" 
+            rel="noreferrer"
+            className="btn btn-primary shadow-sm"
+          >
+            <ExternalLink size={20} />
+            Ver mi Tienda Virtual
+          </a>
+        </div>
       </div>
 
       <div className="dashboard-stats-grid mb-8">

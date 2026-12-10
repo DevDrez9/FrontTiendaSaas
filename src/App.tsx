@@ -11,6 +11,7 @@ import CategoriasDashboard from "./Pages/Dashboard/CategoriasDashboard";
 import DashboardHome from "./Pages/Dashboard/DashboardHome";
 import AdminPanel from "./Pages/Dashboard/AdminPanel";
 import SuscripcionDashboard from "./Pages/Dashboard/SuscripcionDashboard";
+import CatalogoLive from "./Pages/Dashboard/CatalogoLive";
 import PagarSuscripcionPage from "./Pages/Onboarding/PagarSuscripcionPage";
 import StoreRouter from "./Pages/Storefront/StoreRouter";
 import DetalleProducto from "./Pages/Storefront/DetalleProducto";
@@ -37,6 +38,9 @@ function App() {
           <Route path="admin" element={<AdminPanel />} />
           <Route path="suscripcion" element={<SuscripcionDashboard />} />
         </Route>
+
+        {/* Vista exclusiva para vendedores: Catálogo Live (TV / detrás de lives) */}
+        <Route path="/catalogo-live" element={<CatalogoLive />} />
 
         {/* Dynamic Store Routes */}
         <Route path="/:storeDomain" element={<StoreRouter />} />

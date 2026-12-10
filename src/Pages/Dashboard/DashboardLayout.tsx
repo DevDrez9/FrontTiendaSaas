@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Outlet, useNavigate, Link } from 'react-router-dom';
 import axios from 'axios';
 import { useAuthStore } from '../../store/authStore';
-import { LogOut, Package, Settings, LayoutDashboard, Shield, ShoppingCart, Tags, Menu, X } from 'lucide-react';
+import { LogOut, Package, Settings, LayoutDashboard, Shield, ShoppingCart, Tags, Menu, X, Tv } from 'lucide-react';
 import './DashboardLayout.css';
 import { tieneSuscripcionActiva } from '../../utils/suscripcion';
 
@@ -73,6 +73,16 @@ export default function DashboardLayout() {
             <Package size={20} />
             {storeData?.tipo === 'MENU_DIGITAL' ? 'Menú' : 'Catálogo'}
           </Link>
+          <a
+            href="/catalogo-live"
+            target="_blank"
+            rel="noreferrer"
+            className="nav-item"
+            onClick={() => setIsMobileMenuOpen(false)}
+          >
+            <Tv size={20} />
+            Catálogo Live
+          </a>
           {showCategories && (
             <Link to="/dashboard/categorias" className="nav-item">
               <Tags size={20} />
