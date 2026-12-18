@@ -153,8 +153,18 @@ export default function SuscripcionDashboard({ modo = 'dashboard', onPagado }: P
     <div className={esOnboarding ? '' : 'p-8'}>
       {esOnboarding ? (
         <div className="mb-8 text-center">
-          <h1 className="text-3xl font-bold">¡Bienvenido, {storeData.nombre}!</h1>
-          <p className="text-muted">Elige un plan y completa el pago para activar tu tienda y entrar a tu panel.</p>
+          <h1 className="text-3xl font-bold">
+            {storeData.enPrueba
+              ? 'Tu prueba gratuita de 1 mes ha finalizado'
+              : storeData.suscripcionFin
+                ? 'Tu suscripción ha vencido'
+                : `¡Bienvenido, ${storeData.nombre}!`}
+          </h1>
+          <p className="text-muted">
+            {storeData.suscripcionFin
+              ? `Elige un plan y completa el pago para reactivar ${storeData.nombre} y seguir usando tu panel.`
+              : 'Elige un plan y completa el pago para activar tu tienda y entrar a tu panel.'}
+          </p>
         </div>
       ) : (
         <div className="mb-8">
@@ -171,7 +181,9 @@ export default function SuscripcionDashboard({ modo = 'dashboard', onPagado }: P
           </div>
           <div>
             <p className="text-sm font-medium text-muted">Plan Actual</p>
-            <p className="text-xl font-bold">{storeData.plan?.nombre || 'Sin Plan'}</p>
+            <p className="text-xl font-bold">
+              {storeData.enPrueba ? 'Prueba Gratuita (1 mes)' : (storeData.plan?.nombre || 'Sin Plan')}
+            </p>
           </div>
         </div>
 

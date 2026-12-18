@@ -17,6 +17,7 @@ export default function PagarSuscripcionPage() {
   const { token, user, logout, setSuscripcionActiva } = useAuthStore();
   const navigate = useNavigate();
   const [verificado, setVerificado] = useState(false);
+  const [tiendaVencida, setTiendaVencida] = useState(false);
 
   useEffect(() => {
     if (!token) {
@@ -26,10 +27,12 @@ export default function PagarSuscripcionPage() {
     // Si ya tiene suscripción vigente, no tiene nada que hacer aquí
     axios.get(`${API_URL}/tiendas`, { headers: { Authorization: `Bearer ${token}` } })
       .then(res => {
-        if (tieneSuscripcionActiva(res.data[0], user?.rol)) {
+        const tienda = res.data[0];
+        if (tieneSuscripcionActiva(tienda, user?.rol)) {
           setSuscripcionActiva(true);
           navigate('/dashboard', { replace: true });
         } else {
+          setTiendaVencida(Boolean(tienda?.suscripcionFin));
           setVerificado(true);
         }
       })
@@ -71,9 +74,9 @@ export default function PagarSuscripcionPage() {
 
       <main className="onboarding-content">
         <ol className="onboarding-steps mb-8">
-          <li className="done">Cuenta creada</li>
+          <li className="done">{tiendaVencida ? 'Prueba finalizada' : 'Cuenta creada'}</li>
           <li className="current">Pagar suscripción</li>
-          <li>Configurar tu tienda</li>
+          <li>{tiendaVencida ? 'Reactivar tu tienda' : 'Configurar tu tienda'}</li>
         </ol>
         <SuscripcionDashboard modo="onboarding" onPagado={irAlPanel} />
       </main>

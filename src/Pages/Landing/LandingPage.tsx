@@ -60,7 +60,7 @@ export default function LandingPage() {
             </p>
             <div className="hero-actions">
               <Link to={`/register?tipo=${businessType}`} className="btn btn-primary">
-                Comenzar Gratis
+                Prueba gratis 1 mes
               </Link>
               <a href="#demo" className="btn btn-secondary">
                 <Eye size={16} /> Probar Demo de Tiendas

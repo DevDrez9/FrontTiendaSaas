@@ -60,7 +60,7 @@ export default function RegisterPage() {
         <div className="glass-panel auth-glass-container animate-slide-up">
           <div className="mb-6">
             <h2 className="auth-title">Crea tu cuenta</h2>
-            <p className="auth-subtitle">Completa tus datos para empezar</p>
+            <p className="auth-subtitle">Completa tus datos y obtén <strong>1 mes de prueba gratis</strong></p>
           </div>
 
           <form onSubmit={handleRegister} className="flex flex-col gap-4">

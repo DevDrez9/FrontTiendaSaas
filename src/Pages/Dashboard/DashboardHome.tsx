@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import axios from 'axios';
 import { useAuthStore } from '../../store/authStore';
 import { ExternalLink, Package, ShoppingCart, TrendingUp, Tv } from 'lucide-react';
@@ -72,7 +73,14 @@ export default function DashboardHome() {
           </div>
           <div>
             <p className="text-sm font-medium text-muted">Plan Actual</p>
-            <p className="text-xl font-bold">{storeData.plan?.nombre || 'Sin Plan'}</p>
+            <p className="text-xl font-bold">
+              {storeData.enPrueba ? 'Prueba Gratuita (1 mes)' : (storeData.plan?.nombre || 'Sin Plan')}
+            </p>
+            {storeData.enPrueba && (
+              <Link to="/dashboard/suscripcion" className="text-xs font-semibold text-primary">
+                Elegir plan →
+              </Link>
+            )}
           </div>
         </div>
         
